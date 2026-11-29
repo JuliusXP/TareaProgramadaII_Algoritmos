@@ -1,0 +1,82 @@
+from itertools import permutations
+
+from utilidades import elegir_tecnica, leer_matriz, medir_tiempo
+
+
+def ganancia_total(tabla, solucion):
+    total = 0
+    for fila in range(len(solucion)):
+        columna = solucion[fila]
+        total = total + tabla[fila][columna]
+    return total
+
+
+def greedy(tabla):
+    solucion = []
+    for fila in range(len(tabla)):
+        mejor = None
+        for columna in range(len(tabla)):
+            if columna not in solucion:     # ¿está libre?
+                if mejor is None or tabla[fila][columna] > tabla[fila][mejor]:
+                    mejor = columna
+        solucion.append(mejor)
+    return solucion
+
+
+def busqueda_local(tabla):
+    """Parte de la solución greedy e intercambia parejas mientras mejore."""
+    solucion = greedy(tabla)
+    n = len(tabla)
+    hubo_mejora = True
+    while hubo_mejora:
+        hubo_mejora = False
+        for a in range(n):
+            for b in range(a + 1, n):
+                ja, jb = solucion[a], solucion[b]
+                cambio = (tabla[a][jb] + tabla[b][ja] - tabla[a][ja] - tabla[b][jb])
+                if cambio > 1e-9:
+                    solucion[a], solucion[b] = jb, ja
+                    hubo_mejora = True
+    return solucion
+
+
+def exhaustiva(tabla):
+    """Evalúa las N! permutaciones. Devuelve (mejor, cantidad evaluada)."""
+    mejor, mejor_ganancia, evaluadas = None, float("-inf"), 0
+    for candidata in permutations(range(len(tabla))):
+        evaluadas += 1
+        ganancia = ganancia_total(tabla, candidata)
+        if ganancia > mejor_ganancia:
+            mejor, mejor_ganancia = list(candidata), ganancia
+    return mejor, evaluadas
+
+
+def resolver():
+    try:
+        tabla = leer_matriz(input("Archivo de datos: ").strip())
+    except (OSError, ValueError) as error:
+        print(f"No se pudo leer el archivo: {error}")
+        return
+    if not tabla or any(len(fila) != len(tabla) for fila in tabla):
+        print("La tabla debe ser de tamaño N x N.")
+        return
+
+    tecnica = elegir_tecnica()
+    evaluadas = None
+    if tecnica == "1":
+        solucion, segundos = medir_tiempo(greedy, tabla)
+    elif tecnica == "2":
+        solucion, segundos = medir_tiempo(busqueda_local, tabla)
+    elif tecnica == "3":
+        (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla)
+    else:
+        print("Opción inválida.")
+        return
+
+    print("\nSolución encontrada:")
+    for i, j in enumerate(solucion):
+        print(f"  Elemento {i + 1} -> {j + 1} (ganancia {tabla[i][j]:g})")
+    print(f"Ganancia total: {ganancia_total(tabla, solucion):g}")
+    print(f"Tiempo: {segundos:.6f} s")
+    if evaluadas is not None:
+        print(f"Soluciones evaluadas: {evaluadas}")
