@@ -24,6 +24,57 @@ def greedy(capacidad, pesos, beneficios):
 
     return elegidos
 
+def sumar(valores, elegidos):
+    """Suma los pesos o los beneficios de los elementos elegidos."""
+    total = 0
+    for i in elegidos:
+        total = total + valores[i]
+    return total
+
+
+def vecinos(cantidad, elegidos):
+    """Crea las soluciones que están a un cambio de la actual."""
+    afuera = []
+    for i in range(cantidad):
+        if i not in elegidos:
+            afuera.append(i)
+
+    lista = []
+    # 1. Meter uno
+    for nuevo in afuera:
+        lista.append(elegidos + [nuevo])
+    # 2. Sacar uno
+    for viejo in elegidos:
+        copia = elegidos.copy()
+        copia.remove(viejo)
+        lista.append(copia)
+    # 3. Cambiar uno por otro
+    for viejo in elegidos:
+        for nuevo in afuera:
+            copia = elegidos.copy()
+            copia.remove(viejo)
+            copia.append(nuevo)
+            lista.append(copia)
+    return lista
+
+
+def busqueda_local(capacidad, pesos, beneficios):
+    """Parte de greedy y pasa a un vecino mientras haya mejora."""
+    actual = greedy(capacidad, pesos, beneficios)
+    hubo_mejora = True
+
+    while hubo_mejora:
+        hubo_mejora = False
+        for vecino in vecinos(len(pesos), actual):
+            cabe = sumar(pesos, vecino) <= capacidad
+            mejora = sumar(beneficios, vecino) > sumar(beneficios, actual) + 1e-9
+            if cabe and mejora:
+                actual = vecino
+                hubo_mejora = True
+                break  # volver a empezar desde la nueva solución
+
+    return actual
+
 
 def resolver():
     try:
