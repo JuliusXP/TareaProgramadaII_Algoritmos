@@ -1,4 +1,4 @@
-"Funciones compartidas por todos los problemas."
+"""Funciones compartidas por todos los problemas."""
 import time
 
 
@@ -16,6 +16,9 @@ def leer_matriz(ruta):
                 for linea in archivo if linea.strip()]
 
 
-def elegir_tecnica():
-    print("\n1. Greedy\n2. Búsqueda local\n3. Exhaustiva pura\n0. Atrás")
-    return input("Técnica: ").strip()
+def elegir_tecnica(con_acotamiento=False):
+    print("\n1. Greedy\n2. Búsqueda local\n3. Exhaustiva pura")
+    if con_acotamiento:
+        print("4. Exhaustiva con ramificación y acotamiento")
+    print("0. Atrás")
+    return input("Técnica").strip()

@@ -101,6 +101,55 @@ def exhaustiva(capacidad, pesos, beneficios):
     return mejor, evaluadas
 
 
+def cota_mochila(orden, capacidad, pesos, beneficios, posicion):
+    """Beneficio máximo posible con los elementos que faltan, permitiendo partirlos."""
+    total = 0
+    for k in range(posicion, len(orden)):
+        i = orden[k]
+        if beneficios[i] <= 0:
+            break
+        if pesos[i] <= capacidad:
+            total = total + beneficios[i]
+            capacidad = capacidad - pesos[i]
+        else:
+            total = total + beneficios[i] * capacidad / pesos[i]
+            break
+    return total
+
+
+def explorar_mochila(orden, capacidad, pesos, beneficios, posicion, elegidos, beneficio, estado):
+    """Decide elemento por elemento y descarta las ramas cuya cota no supera el mejor beneficio."""
+    # 1. Solución completa: se evalúa
+    if posicion == len(orden):
+        estado["evaluadas"] += 1
+        if beneficio > estado["valor"]:
+            estado["mejor"], estado["valor"] = elegidos.copy(), beneficio
+        return
+    # 2. Si ni en el mejor caso se supera la mejor solución, se poda la rama
+    if beneficio + cota_mochila(orden, capacidad, pesos, beneficios, posicion) <= estado["valor"] + 1e-9:
+        estado["podadas"] += 1
+        return
+    i = orden[posicion]
+    # 3. Meter el elemento, solo si cabe
+    if pesos[i] <= capacidad:
+        elegidos.append(i)
+        explorar_mochila(orden, capacidad - pesos[i], pesos, beneficios, posicion + 1,
+                         elegidos, beneficio + beneficios[i], estado)
+        elegidos.pop()
+    # 4. No meter el elemento
+    explorar_mochila(orden, capacidad, pesos, beneficios, posicion + 1, elegidos, beneficio, estado)
+
+
+def ramificacion_acotamiento(capacidad, pesos, beneficios):
+    """Exhaustiva con ramificación y acotamiento. Devuelve (mejor, evaluadas, podadas)."""
+    inicial = busqueda_local(capacidad, pesos, beneficios)     # primera cota
+    estado = {"mejor": inicial, "valor": sumar(beneficios, inicial), "evaluadas": 0, "podadas": 0}
+    # Se revisan primero los elementos de mayor beneficio por unidad de peso
+    orden = sorted(range(len(pesos)), key=lambda i: beneficios[i] / pesos[i], reverse=True)
+    explorar_mochila(orden, capacidad, pesos, beneficios, 0, [], 0, estado)
+    return estado["mejor"], estado["evaluadas"], estado["podadas"]
+
+
 def resolver():
     try:
         datos = leer_matriz(input("Archivo de datos: ").strip())
@@ -115,16 +164,18 @@ def resolver():
         return
 
     while True:
-        tecnica = elegir_tecnica()
+        tecnica = elegir_tecnica(True)
         if tecnica == "0":
             break
-        evaluadas = None
+        evaluadas, podadas = None, None
         if tecnica == "1":
             elegidos, segundos = medir_tiempo(greedy, capacidad, pesos, beneficios)
         elif tecnica == "2":
             elegidos, segundos = medir_tiempo(busqueda_local, capacidad, pesos, beneficios)
         elif tecnica == "3":
             (elegidos, evaluadas), segundos = medir_tiempo(exhaustiva, capacidad, pesos, beneficios)
+        elif tecnica == "4":
+            (elegidos, evaluadas, podadas), segundos = medir_tiempo(ramificacion_acotamiento, capacidad, pesos, beneficios)
         else:
             print("Opción inválida.")
             continue
@@ -137,3 +188,5 @@ def resolver():
         print(f"Tiempo: {segundos:.6f} s")
         if evaluadas is not None:
             print(f"Soluciones evaluadas: {evaluadas}")
+        if podadas is not None:
+            print(f"Ramas podadas: {podadas}")
