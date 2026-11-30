@@ -75,28 +75,6 @@ def busqueda_local(capacidad, pesos, beneficios):
 
     return actual
 
-def exhaustiva(capacidad, pesos, beneficios):
-    """Prueba los 2^N subconjuntos. Devuelve (mejor, cantidad evaluada)."""
-    cantidad = len(pesos)
-    mejor = []
-    evaluadas = 0
-
-    for numero in range(2 ** cantidad):
-        # Los bits del número dicen cuáles elementos entran (1) y cuáles no (0)
-        candidata = []
-        resto = numero
-        for i in range(cantidad):
-            if resto % 2 == 1:
-                candidata.append(i)
-            resto = resto // 2
-        evaluadas = evaluadas + 1
-
-        cabe = sumar(pesos, candidata) <= capacidad
-        if cabe and sumar(beneficios, candidata) > sumar(beneficios, mejor):
-            mejor = candidata
-
-    return mejor, evaluadas
-
 def subconjuntos_factibles(pesos, capacidad, posicion, elegidos):
     """Genera todos los grupos de elementos que caben en la mochila."""
     if posicion == len(pesos):
