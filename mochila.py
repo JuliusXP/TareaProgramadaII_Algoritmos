@@ -75,6 +75,27 @@ def busqueda_local(capacidad, pesos, beneficios):
 
     return actual
 
+def exhaustiva(capacidad, pesos, beneficios):
+    """Prueba los 2^N subconjuntos. Devuelve (mejor, cantidad evaluada)."""
+    cantidad = len(pesos)
+    mejor = []
+    evaluadas = 0
+
+    for numero in range(2 ** cantidad):
+        # Los bits del número dicen cuáles elementos entran (1) y cuáles no (0)
+        candidata = []
+        resto = numero
+        for i in range(cantidad):
+            if resto % 2 == 1:
+                candidata.append(i)
+            resto = resto // 2
+        evaluadas = evaluadas + 1
+
+        cabe = sumar(pesos, candidata) <= capacidad
+        if cabe and sumar(beneficios, candidata) > sumar(beneficios, mejor):
+            mejor = candidata
+
+    return mejor, evaluadas
 
 def resolver():
     try:
@@ -89,12 +110,23 @@ def resolver():
         print("Debe haber un beneficio por elemento y pesos mayores que 0.")
         return
 
-    # Por ahora solo está greedy
-    elegidos, segundos = medir_tiempo(greedy, capacidad, pesos, beneficios)
+    print("\n1. Greedy\n2. Búsqueda local\n3. Exhaustiva pura")
+    evaluadas = None
+    tecnica = input("Técnica: ").strip()
+    if tecnica == "1":
+        elegidos, segundos = medir_tiempo(greedy, capacidad, pesos, beneficios)
+    elif tecnica == "2":
+        elegidos, segundos = medir_tiempo(busqueda_local, capacidad, pesos, beneficios)
+    elif tecnica == "3":
+        resultado, segundos = medir_tiempo(exhaustiva, capacidad, pesos, beneficios)
+        elegidos, evaluadas = resultado
+    else:
+        print("Opción inválida.")
+        return
 
     peso_total = 0
     beneficio_total = 0
-    print("\nElementos elegidos (greedy):")
+    print("\nElementos elegidos:")
     for i in elegidos:
         print(f"  Elemento {i + 1}: peso {pesos[i]:g}, beneficio {beneficios[i]:g}")
         peso_total += pesos[i]
@@ -102,3 +134,5 @@ def resolver():
     print(f"Peso total: {peso_total:g} de {capacidad:g}")
     print(f"Beneficio total: {beneficio_total:g}")
     print(f"Tiempo: {segundos:.6f} s")
+    if evaluadas is not None:
+        print(f"Soluciones evaluadas: {evaluadas}")
