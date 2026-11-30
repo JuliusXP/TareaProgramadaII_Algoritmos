@@ -5,7 +5,6 @@ import mochila
 import vendedor
 
 
-
 def main():
     
     while True:
