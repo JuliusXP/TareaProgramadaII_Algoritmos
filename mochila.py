@@ -1,5 +1,5 @@
 """Problema de la mochila (cada elemento se toma una vez o ninguna)."""
-from utilidades import leer_matriz, medir_tiempo
+from utilidades import elegir_tecnica, leer_matriz, medir_tiempo
 
 
 def greedy(capacidad, pesos, beneficios):
@@ -76,6 +76,31 @@ def busqueda_local(capacidad, pesos, beneficios):
     return actual
 
 
+def subconjuntos_factibles(pesos, capacidad, posicion, elegidos):
+    """Genera todos los grupos de elementos que caben en la mochila."""
+    if posicion == len(pesos):
+        yield elegidos.copy()
+        return
+    # 1. No meter el elemento
+    yield from subconjuntos_factibles(pesos, capacidad, posicion + 1, elegidos)
+    # 2. Meterlo, solo si cabe
+    if pesos[posicion] <= capacidad:
+        elegidos.append(posicion)
+        yield from subconjuntos_factibles(pesos, capacidad - pesos[posicion], posicion + 1, elegidos)
+        elegidos.pop()
+
+
+def exhaustiva(capacidad, pesos, beneficios):
+    """Evalúa todos los grupos factibles. Devuelve (mejor, cantidad evaluada)."""
+    mejor, mejor_beneficio, evaluadas = None, float("-inf"), 0
+    for candidata in subconjuntos_factibles(pesos, capacidad, 0, []):
+        evaluadas += 1
+        beneficio = sumar(beneficios, candidata)
+        if beneficio > mejor_beneficio:
+            mejor, mejor_beneficio = candidata, beneficio
+    return mejor, evaluadas
+
+
 def resolver():
     try:
         datos = leer_matriz(input("Archivo de datos: ").strip())
@@ -85,20 +110,30 @@ def resolver():
     except (OSError, ValueError, IndexError) as error:
         print(f"No se pudo leer el archivo: {error}")
         return
-    if len(pesos) != len(beneficios) or any(p <= 0 for p in pesos):
-        print("Debe haber un beneficio por elemento y pesos mayores que 0.")
+    if len(pesos) != len(beneficios) or any(p <= 0 for p in pesos) or capacidad < 0:
+        print("Debe haber un beneficio por elemento, pesos mayores que 0 y capacidad no negativa.")
         return
 
-    # Por ahora solo está greedy
-    elegidos, segundos = medir_tiempo(greedy, capacidad, pesos, beneficios)
+    while True:
+        tecnica = elegir_tecnica()
+        if tecnica == "0":
+            break
+        evaluadas = None
+        if tecnica == "1":
+            elegidos, segundos = medir_tiempo(greedy, capacidad, pesos, beneficios)
+        elif tecnica == "2":
+            elegidos, segundos = medir_tiempo(busqueda_local, capacidad, pesos, beneficios)
+        elif tecnica == "3":
+            (elegidos, evaluadas), segundos = medir_tiempo(exhaustiva, capacidad, pesos, beneficios)
+        else:
+            print("Opción inválida.")
+            continue
 
-    peso_total = 0
-    beneficio_total = 0
-    print("\nElementos elegidos (greedy):")
-    for i in elegidos:
-        print(f"  Elemento {i + 1}: peso {pesos[i]:g}, beneficio {beneficios[i]:g}")
-        peso_total += pesos[i]
-        beneficio_total += beneficios[i]
-    print(f"Peso total: {peso_total:g} de {capacidad:g}")
-    print(f"Beneficio total: {beneficio_total:g}")
-    print(f"Tiempo: {segundos:.6f} s")
+        print("\nElementos elegidos:")
+        for i in sorted(elegidos):
+            print(f"  Elemento {i + 1}: peso {pesos[i]:g}, beneficio {beneficios[i]:g}")
+        print(f"Peso total: {sumar(pesos, elegidos):g} de {capacidad:g}")
+        print(f"Beneficio total: {sumar(beneficios, elegidos):g}")
+        print(f"Tiempo: {segundos:.6f} s")
+        if evaluadas is not None:
+            print(f"Soluciones evaluadas: {evaluadas}")

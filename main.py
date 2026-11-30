@@ -1,6 +1,7 @@
-
+"""Tarea programada 2 - CI-0116. Menú principal."""
 import asignacion
 import distribucion
+import mochila
 import vendedor
 
 
@@ -15,7 +16,7 @@ def main():
         elif opcion == "2":
             distribucion.resolver()
         elif opcion == "3":
-            print("\nEn proceso de implementacion")
+            mochila.resolver()
         elif opcion == "4":
             vendedor.resolver()
         elif opcion == "0":
