@@ -1,10 +1,4 @@
-"""Problema del vendedor viajero.
-
-Archivo de datos: tabla N x N donde [i][j] es la longitud del camino de la
-ciudad i a la ciudad j. Si no existe camino entre dos ciudades se escribe -1.
-La ruta sale de la ciudad 1, visita todas las demás una sola vez y regresa.
-Una solución es factible si existe camino entre cada par de ciudades seguidas.
-"""
+"Problema del vendedor viajero."
 from utilidades import elegir_tecnica, leer_matriz, medir_tiempo
 
 
@@ -108,24 +102,27 @@ def resolver():
         print("La tabla debe ser de tamaño N x N con al menos 2 ciudades.")
         return
 
-    tecnica = elegir_tecnica()
-    evaluadas = None
-    if tecnica == "1":
-        solucion, segundos = medir_tiempo(greedy, tabla)
-    elif tecnica == "2":
-        solucion, segundos = medir_tiempo(busqueda_local, tabla)
-    elif tecnica == "3":
-        (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla)
-    else:
-        print("Opción inválida.")
-        return
+    while True:
+        tecnica = elegir_tecnica()
+        if tecnica == "0":
+            break
+        evaluadas = None
+        if tecnica == "1":
+            solucion, segundos = medir_tiempo(greedy, tabla)
+        elif tecnica == "2":
+            solucion, segundos = medir_tiempo(busqueda_local, tabla)
+        elif tecnica == "3":
+            (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla)
+        else:
+            print("Opción inválida.")
+            continue
 
-    if solucion is None:
-        print("\nNo se encontró una ruta factible.")
-    else:
-        print("\nSolución encontrada:")
-        print("  Ruta: " + " -> ".join(str(ciudad + 1) for ciudad in solucion + [solucion[0]]))
-        print(f"Longitud total: {longitud_total(tabla, solucion):g}")
-    print(f"Tiempo: {segundos:.6f} s")
-    if evaluadas is not None:
-        print(f"Soluciones evaluadas: {evaluadas}")
+        if solucion is None:
+            print("\nNo se encontró una ruta factible.")
+        else:
+            print("\nSolución encontrada:")
+            print("  Ruta: " + " -> ".join(str(ciudad + 1) for ciudad in solucion + [solucion[0]]))
+            print(f"Longitud total: {longitud_total(tabla, solucion):g}")
+        print(f"Tiempo: {segundos:.6f} s")
+        if evaluadas is not None:
+            print(f"Soluciones evaluadas: {evaluadas}")

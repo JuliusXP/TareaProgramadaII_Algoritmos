@@ -1,4 +1,4 @@
-"""Tarea programada 2 - CI-0116. Menú principal."""
+
 import asignacion
 import distribucion
 import vendedor

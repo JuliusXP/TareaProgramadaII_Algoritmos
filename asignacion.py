@@ -61,22 +61,25 @@ def resolver():
         print("La tabla debe ser de tamaño N x N.")
         return
 
-    tecnica = elegir_tecnica()
-    evaluadas = None
-    if tecnica == "1":
-        solucion, segundos = medir_tiempo(greedy, tabla)
-    elif tecnica == "2":
-        solucion, segundos = medir_tiempo(busqueda_local, tabla)
-    elif tecnica == "3":
-        (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla)
-    else:
-        print("Opción inválida.")
-        return
+    while True:
+        tecnica = elegir_tecnica()
+        if tecnica == "0":
+            break
+        evaluadas = None
+        if tecnica == "1":
+            solucion, segundos = medir_tiempo(greedy, tabla)
+        elif tecnica == "2":
+            solucion, segundos = medir_tiempo(busqueda_local, tabla)
+        elif tecnica == "3":
+            (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla)
+        else:
+            print("Opción inválida.")
+            continue
 
-    print("\nSolución encontrada:")
-    for i, j in enumerate(solucion):
-        print(f"  Elemento {i + 1} -> {j + 1} (ganancia {tabla[i][j]:g})")
-    print(f"Ganancia total: {ganancia_total(tabla, solucion):g}")
-    print(f"Tiempo: {segundos:.6f} s")
-    if evaluadas is not None:
-        print(f"Soluciones evaluadas: {evaluadas}")
+        print("\nSolución encontrada:")
+        for i, j in enumerate(solucion):
+            print(f"  Elemento {i + 1} -> {j + 1} (ganancia {tabla[i][j]:g})")
+        print(f"Ganancia total: {ganancia_total(tabla, solucion):g}")
+        print(f"Tiempo: {segundos:.6f} s")
+        if evaluadas is not None:
+            print(f"Soluciones evaluadas: {evaluadas}")

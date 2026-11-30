@@ -1,10 +1,5 @@
-"""Problema de distribución de un recurso.
+"Problema de distribución de un recurso."
 
-Archivo de datos: la primera línea trae la cantidad inicial del recurso (N)
-y luego viene la tabla de ganancias con filas 0..N y una columna por elemento
-(1..M). La entrada [i][j] es la ganancia de asignar i unidades al elemento j.
-Una solución es factible si reparte como máximo N unidades en total.
-"""
 from utilidades import elegir_tecnica, leer_matriz, medir_tiempo
 
 
@@ -121,23 +116,26 @@ def resolver():
         print("La tabla debe tener las filas 0..N y todas con la misma cantidad de columnas.")
         return
 
-    tecnica = elegir_tecnica()
-    evaluadas = None
-    if tecnica == "1":
-        solucion, segundos = medir_tiempo(greedy, tabla, cantidad)
-    elif tecnica == "2":
-        solucion, segundos = medir_tiempo(busqueda_local, tabla, cantidad)
-    elif tecnica == "3":
-        (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla, cantidad)
-    else:
-        print("Opción inválida.")
-        return
+    while True:
+        tecnica = elegir_tecnica()
+        if tecnica == "0":
+            break
+        evaluadas = None
+        if tecnica == "1":
+            solucion, segundos = medir_tiempo(greedy, tabla, cantidad)
+        elif tecnica == "2":
+            solucion, segundos = medir_tiempo(busqueda_local, tabla, cantidad)
+        elif tecnica == "3":
+            (solucion, evaluadas), segundos = medir_tiempo(exhaustiva, tabla, cantidad)
+        else:
+            print("Opción inválida.")
+            continue
 
-    print("\nSolución encontrada:")
-    for elemento, unidades in enumerate(solucion):
-        print(f"  Elemento {elemento + 1}: {unidades} unidades (ganancia {tabla[unidades][elemento]:g})")
-    print(f"Unidades repartidas: {sum(solucion)} de {cantidad}")
-    print(f"Ganancia total: {ganancia_total(tabla, solucion):g}")
-    print(f"Tiempo: {segundos:.6f} s")
-    if evaluadas is not None:
-        print(f"Soluciones evaluadas: {evaluadas}")
+        print("\nSolución encontrada:")
+        for elemento, unidades in enumerate(solucion):
+            print(f"  Elemento {elemento + 1}: {unidades} unidades (ganancia {tabla[unidades][elemento]:g})")
+        print(f"Unidades repartidas: {sum(solucion)} de {cantidad}")
+        print(f"Ganancia total: {ganancia_total(tabla, solucion):g}")
+        print(f"Tiempo: {segundos:.6f} s")
+        if evaluadas is not None:
+            print(f"Soluciones evaluadas: {evaluadas}")

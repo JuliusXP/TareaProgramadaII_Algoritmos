@@ -1,4 +1,4 @@
-"""Funciones compartidas por todos los problemas."""
+"Funciones compartidas por todos los problemas."
 import time
 
 
@@ -17,5 +17,5 @@ def leer_matriz(ruta):
 
 
 def elegir_tecnica():
-    print("\n1. Greedy\n2. Búsqueda local\n3. Exhaustiva pura")
+    print("\n1. Greedy\n2. Búsqueda local\n3. Exhaustiva pura\n0. Atrás")
     return input("Técnica: ").strip()
