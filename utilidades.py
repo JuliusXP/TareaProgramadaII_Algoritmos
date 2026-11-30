@@ -16,6 +16,9 @@ def leer_matriz(ruta):
                 for linea in archivo if linea.strip()]
 
 
-def elegir_tecnica():
+def elegir_tecnica(con_acotamiento=False):
     print("\n1. Greedy\n2. Búsqueda local\n3. Exhaustiva pura")
-    return input("Técnica: ").strip()
+    if con_acotamiento:
+        print("4. Exhaustiva con ramificación y acotamiento")
+    print("0. Atrás")
+    return input("Técnica").strip()
