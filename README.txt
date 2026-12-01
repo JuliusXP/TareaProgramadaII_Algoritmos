@@ -3,9 +3,9 @@ Tarea Programada 2 - Técnicas de Búsqueda
 CI-0116 Análisis de Algoritmos y Estructuras de Datos
 ================================================================================
 
-Fecha de creación: 28-11-2026
-Autores: Sebastian Arroyo Marin - C5L364
-	 Julián F. Vargas Redondo - C4K773
+
+ Sebastian Arroyo Marin - C5L364
+	Julián F. Vargas Redondo - C4K773
 
 --------------------------------------------------------------------------------
 1. DESCRIPCIÓN
@@ -62,10 +62,6 @@ vendedor_ejemplo.txt: Datos de ejemplo para cada problema.
 
 Requiere Python 3.6 o superior. No necesita compilación ni instalar
 bibliotecas adicionales.
-
-Para comprobar la versión instalada:
-  python3 --version        (Linux / macOS)
-  python --version         (Windows)
 
 --------------------------------------------------------------------------------
 4. USO Y EJEMPLOS DE EJECUCIÓN
